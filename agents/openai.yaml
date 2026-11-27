@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Router"
+  short_description: "Route subtasks to Claude, Codex, agy and OpenCode, with reports"
+  default_prompt: "Use $agent-router: pick agents for this task from my model table, run them and check their results."

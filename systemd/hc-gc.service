@@ -1,0 +1,6 @@
+[Unit]
+Description=Remove herdr-core child terminals finished or idle for more than 12 hours
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.claude/skills/agent-router/scripts/agents.py gc --hours 12
