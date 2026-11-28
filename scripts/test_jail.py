@@ -31,6 +31,7 @@ PROBES = {  # name: (agent, shell command, should succeed)
     "codex binary ro": ("codex", f"test -w {H}/.codex -a ! -w {H}/.codex/packages -a ! -w {H}/.codex/config.toml", True),
     "other agents' state hidden": ("codex", f"test ! -e {H}/.claude -a ! -e {H}/.gemini", True),
     "opencode service password hidden": ("opencode", f"test ! -s {H}/.config/opencode/service.json", True),
+    "opencode asks denied, config ro": ("opencode", f"! grep -q '\"ask\"' {H}/.config/opencode/opencode.json && ! echo >> {H}/.config/opencode/opencode.json", True),
     "agy rewrites its bin": ("agy", f"test -w {H}/.gemini/antigravity-cli/bin -a ! -w {H}/.gemini/antigravity-cli/updater", True),
     "ssh agent hidden": ("claude", 'test -z "$SSH_AUTH_SOCK" -a ! -e /run/user/$(id -u)/gcr', True),
     "dbus hidden": ("claude", "test ! -e /run/user/$(id -u)/bus", True),

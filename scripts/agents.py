@@ -67,7 +67,8 @@ def command(agent, binary, model, effort, mode, task_file, result_file):
     # OpenCode takes provider/model#variant (see `opencode run --help`); the variant needs a model.
     selected = model and model.split("#", 1)[0] + (f"#{effort}" if effort else "")
     # --standalone: private server per run, not the shared background service of another project.
-    return [binary, "run", "--standalone", *opt("--model", selected), "--agent", "plan" if analysis else "build",
+    # --auto: the jail is the sandbox; the user's "ask" rules become "deny" there (see trusted()).
+    return [binary, "run", "--standalone", "--auto", *opt("--model", selected), "--agent", "plan" if analysis else "build",
             "--format", "json", "--file", str(task_file),
             "Complete the task in the attached prompt.md; return the requested final report."], False
 
@@ -195,6 +196,25 @@ def trusted(agent, cwd):
         # agy rewrites settings.json at start unless the bytes match its own formatting (a missing "\n" was enough),
         # and on a read-only file that is a blocking "Settings Error". ponytail: Go may also escape & < > as &;
         # mimic that only if the user's file ever has them (the error dialog shows it).
+        return [("--ro-bind-data", path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")]
+    if agent == "opencode":
+        # Not trust: OpenCode runs with --auto, which approves every "ask". The user's own "ask" rules (rm, git clean...)
+        # become "deny": the agent gets a refusal and goes on, instead of hanging blocked or deleting unasked.
+        # ponytail: plain JSON only; a JSONC opencode.json (comments) is kept as is, and its "ask" rules are approved.
+        path = home / ".config/opencode/opencode.json"
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, ValueError):
+            return []
+        def deny(v):
+            if isinstance(v, dict):
+                return {k: deny(x) for k, x in v.items()}
+            if isinstance(v, list):
+                return [deny(x) for x in v]
+            return "deny" if v == "ask" else v
+        for key in ("permission", "permissions"):  # the v1 map and the v2 rule list
+            if key in data:
+                data[key] = deny(data[key])
         return [("--ro-bind-data", path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")]
     return []
 
