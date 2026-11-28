@@ -105,6 +105,12 @@ python3 ~/.claude/skills/agent-router/scripts/test_jail.py
 Runs probes inside a real `bwrap` (writes, git, `$HOME`, sockets, `hc`). It
 needs a running `hc`.
 
+## See also
+
+- [AirHerdr](https://github.com/vmpartner/airherdr): a GoLand plugin that shows
+  `hc` agents in the IDE. Agents the router starts in `hc` appear as a
+  sub-agent tree under your session, each one opens as an editor tab.
+
 ## License
 
 [MIT](LICENSE)

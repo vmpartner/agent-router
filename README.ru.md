@@ -106,6 +106,13 @@ python3 ~/.claude/skills/agent-router/scripts/test_jail.py
 Пробы в настоящем `bwrap` (запись, git, `$HOME`, сокеты, `hc`). Нужен
 запущенный `hc`.
 
+## См. также
+
+- [AirHerdr](https://github.com/vmpartner/airherdr) — плагин GoLand, который
+  показывает агентов `hc` прямо в IDE. Агенты, которых роутер запустил в
+  `hc`, видны деревом суб-агентов под вашей сессией, каждый открывается
+  вкладкой редактора.
+
 ## Лицензия
 
 [MIT](LICENSE)
