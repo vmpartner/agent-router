@@ -110,6 +110,8 @@ needs a running `hc`.
 - [AirHerdr](https://github.com/vmpartner/airherdr): a GoLand plugin that shows
   `hc` agents in the IDE. Agents the router starts in `hc` appear as a
   sub-agent tree under your session, each one opens as an editor tab.
+  Install it from
+  [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/36536-airherdr).
 
 ## License
 

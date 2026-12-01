@@ -111,7 +111,8 @@ python3 ~/.claude/skills/agent-router/scripts/test_jail.py
 - [AirHerdr](https://github.com/vmpartner/airherdr) — плагин GoLand, который
   показывает агентов `hc` прямо в IDE. Агенты, которых роутер запустил в
   `hc`, видны деревом суб-агентов под вашей сессией, каждый открывается
-  вкладкой редактора.
+  вкладкой редактора. Ставится из
+  [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/36536-airherdr).
 
 ## Лицензия
 
