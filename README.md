@@ -48,12 +48,16 @@ the results, and merges everything together.
   folder, and the run folder. `$HOME`, `~/.ssh`, `gh`, `ssh-agent`, and
   `docker` are hidden, and agents never delete files (exact paths go into a
   "To delete" list for you).
-- **Visible in `hc` / IDE, or headless.** Without `hc`, external agents run
-  headless in the background. When started inside
-  [herdr-core](https://herdr.dev) (`hc`) — with [Herdr](https://herdr.dev) or
-  the [AirHerdr](https://github.com/vmpartner/airherdr) plugin for JetBrains
-  IDEs — all spawned agents appear as a live tree, can ask clarifying questions
-  back to the orchestrator, and you can jump into any session to steer it.
+- **Agent-to-agent communication and control via `hc` (or headless).**
+  Without `hc`, external agents run headless in the background. When started
+  inside [herdr-core](https://herdr.dev) (`hc`), agents get live communication
+  and shared controls: the orchestrator spawns child agents, tracks their
+  status, sends messages, answers clarifying questions, and can interrupt them
+  — and children can even call sub-agents of their own. With
+  [Herdr](https://herdr.dev) or the
+  [AirHerdr](https://github.com/vmpartner/airherdr) plugin for JetBrains IDEs,
+  the whole hierarchy shows up as a live tree where you can jump into any
+  session and steer it yourself.
 
 ## Requirements
 
