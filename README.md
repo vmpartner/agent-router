@@ -2,32 +2,67 @@
 
 [Русская версия](README.ru.md)
 
-A skill for Claude Code (also usable from Codex and Antigravity) that turns the
-agent into an orchestrator for long, complex tasks. It splits the work into
-subtasks, hands each one to the cheapest agent that can do it, runs them in
-parallel waves, checks the results and merges them.
+A skill for **Claude Code** (also works from **Codex** and **Antigravity
+(`agy`)**) that turns your agent into an orchestrator for long, complex tasks.
 
-- **Any models.** The skill knows tiers (T1 cheap … T5 frontier), not models.
-  Which agents and models you have, what they cost and what each is good at
-  goes into your own table, `~/.config/agent-router/models.md`.
-- **Mixed agents.** Claude subagents through the Agent tool, plus external CLI
-  agents: Codex, Antigravity `agy`, OpenCode. They run headless, or visibly in
-  [Herdr](https://herdr.dev), where you can watch and steer them.
-- **Budgets.** Each subtask has a weight, each subscription a budget per task;
-  the plan is re-cut onto cheaper rows before it overspends.
-- **Small context.** The orchestrator reads only short summaries; briefs and
-  full reports live in files.
-- **Sandbox.** Every external agent runs in a `bwrap` jail: it writes only to its
-  project folder, its temp folder and the run folder; `$HOME`, `~/.ssh`, `gh`,
-  ssh-agent and docker are out of reach.
+Instead of burning a frontier model's quota and filling its context window with
+routine work, the orchestrator splits the task into subtasks, hands each one to
+the cheapest agent that can handle it (**Claude** subagents, **Codex**,
+**Antigravity (`agy`)**, or **OpenCode**), runs them in parallel waves, checks
+the results, and merges everything together.
+
+## Why use it — examples
+
+- **Big feature: the strong model plans, cheaper models dig and code.**
+  Say: *"use agent-router: add CSV report export, write tests, and update the
+  docs."* Instead of an expensive model reading dozens of files and spending
+  quota on boilerplate edits, the orchestrator sends a cheap agent (`T1`) to
+  scout the repo, writes a plan, and launches a parallel wave of executors (in
+  separate `git worktree` checkouts when editing code in parallel). At the end,
+  it runs verification and gives you a clean summary.
+- **A second opinion from another model in one sentence.**
+  Before merging an important PR or locking in an architecture decision, say:
+  *"get a second opinion from codex"* or *"ask every agent what they think of
+  this plan."* The router writes a short brief, runs Codex, `agy`, or OpenCode
+  in read-only mode, and brings back a comparison of where different vendors'
+  models agree and where they disagree.
+- **Saves both quota and context.**
+  The orchestrator doesn't read walls of code or full reports — briefs and
+  detailed reports stay in files (`/var/tmp/agent-router-*`), and the main
+  session reads only short summaries (up to 15 lines). Context stays lean even
+  on long multi-step tasks, and at the end you get a table of who ran, at what
+  weight, and which temp files you can delete.
+
+## How it works
+
+- **Model-agnostic by design.** The skill thinks in tiers (`T1` cheap and fast
+  … `T5` frontier), not hardcoded models. Which agents and models you have,
+  their relative weight, and their strengths live in your own table at
+  `~/.config/agent-router/models.md`.
+- **Budgets and smart escalation.** Each subscription has a weight budget per
+  task. If a plan overspends, the router re-cuts it onto cheaper rows. If an
+  executor fails, it checks why — fixing the brief or stepping up one tier
+  (`T1 → T2 → T3`) instead of retrying the same model blindly.
+- **Sandboxed external agents.** Every external CLI (Codex, `agy`, OpenCode)
+  runs in a `bwrap` jail: it can write only to the project folder, its own temp
+  folder, and the run folder. `$HOME`, `~/.ssh`, `gh`, `ssh-agent`, and
+  `docker` are hidden, and agents never delete files (exact paths go into a
+  "To delete" list for you).
+- **Visible in `hc` / IDE, or headless.** Without `hc`, external agents run
+  headless in the background. When started inside
+  [herdr-core](https://herdr.dev) (`hc`) — with [Herdr](https://herdr.dev) or
+  the [AirHerdr](https://github.com/vmpartner/airherdr) plugin for JetBrains
+  IDEs — all spawned agents appear as a live tree, can ask clarifying questions
+  back to the orchestrator, and you can jump into any session to steer it.
 
 ## Requirements
 
 - Linux with [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`)
   and Python 3.11+, for external agents. Claude subagents alone need neither.
 - The agent CLIs you want to use: `claude`, `codex`, `agy`, `opencode`.
-- Optional: [herdr-core](https://herdr.dev) (`hc`) and the Herdr app, to see
-  the agents work; `jq`.
+- Optional: [herdr-core](https://herdr.dev) (`hc`) and the Herdr app (or the
+  [AirHerdr](https://github.com/vmpartner/airherdr) plugin), to see the agents
+  work; `jq`.
 
 ## Installation
 
@@ -107,9 +142,9 @@ needs a running `hc`.
 
 ## See also
 
-- [AirHerdr](https://github.com/vmpartner/airherdr): a GoLand plugin that shows
-  `hc` agents in the IDE. Agents the router starts in `hc` appear as a
-  sub-agent tree under your session, each one opens as an editor tab.
+- [AirHerdr](https://github.com/vmpartner/airherdr): a JetBrains IDE plugin
+  that shows `hc` agents in the editor. Agents the router starts in `hc` appear
+  as a sub-agent tree under your session, each one opens as an editor tab.
   Install it from
   [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/36536-airherdr).
 
